@@ -33,7 +33,7 @@ void inverse_matrix(vector<vector<int>> A, vector<vector<int>> &A_inv)
         }
 
         if (best_row == -1) {
-            throw runtime_error("The given matrix is not inversible.");
+            throw runtime_error("The given matrix is not invertible.");
         }
 
         swap(perm[c], perm[best_row]);
@@ -71,4 +71,32 @@ void inverse_matrix(vector<vector<int>> A, vector<vector<int>> &A_inv)
             A_inv[i][j] = res[perm[i]][j];
         }
     }
+}
+
+void multiply_matrix(vector<vector<int>> &A, vector<int> &B, vector<int> &C)
+{
+    int n = (int)A.size();
+    C.clear();
+    C.assign(n, 0);
+
+    for (int r = 0; r < n; r++) {
+        for (int c = 0; c < n; c++) {
+            C[r] += ((A[r][c] * B[c]) % mod + mod) % mod;
+            C[r] %= mod;
+        }
+    }
+}
+
+void add_vector(vector<int> &A, vector<int> &B)
+{
+    int n = (int)A.size();
+    for (int i = 0; i < n; i++)
+        A[i] = ((A[i] + B[i]) % mod + mod) % mod;
+}
+
+void subtract_vector(vector<int> &A, vector<int> &B)
+{
+    int n = (int)A.size();
+    for (int i = 0; i < n; i++)
+        A[i] = ((A[i] - B[i]) % mod + mod) % mod;
 }
