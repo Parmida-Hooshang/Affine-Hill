@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <fstream>
 
 using namespace std;
 
@@ -13,3 +14,9 @@ void multiply_matrix(vector<vector<int>> &A, vector<int> &B, vector<int> &C);
 void add_vector(vector<int> &A, vector<int> &B);
 
 void subtract_vector(vector<int> &A, vector<int> &B);
+
+bool read_block(ifstream &file, int n, int bytes, vector<int> &dest);
+
+void write_block(ofstream &file, int n, int bytes, vector<int> block);
+
+void write_last_block(ofstream &file, int n, int bytes, vector<int> block);
