@@ -3,7 +3,7 @@
 bool read_block(ifstream &file, int n, int bytes, vector<int> &dest)
 {
     char buffer[bytes];
-    int element;
+    unsigned long long int element;
     bool fin = 0;
     for (int i = 0; i < n; i++) {
         if (fin) {
@@ -49,7 +49,7 @@ void write_block(ofstream &file, int n, int bytes, vector<int> block)
     unsigned char mask = -1;
     for (int k = 0; k < n; k++) {
         for (int i = 0; i < bytes; i++) {
-            buffer[i] = (block[k] >> (bytes - 1 - i) * 8) & mask;
+            buffer[i] = ((unsigned long long)block[k] >> ((bytes - 1 - i) * 8)) & mask;
         }
         file.write(buffer, bytes);
     }
@@ -68,7 +68,7 @@ void write_last_block(ofstream &file, int n, int bytes, vector<int> block)
 
         com--;
         for (int k = 0; k < bytes; k++) {
-            buffer[k] = (block[i] >> (bytes - 1 - k) * 8) & mask;
+            buffer[k] = ((unsigned long long)block[i] >> ((bytes - 1 - k) * 8)) & mask;
         }
 
         indx = bytes - 1;
@@ -82,10 +82,9 @@ void write_last_block(ofstream &file, int n, int bytes, vector<int> block)
 
     for (int i = 0; i < com; i++) {
         for (int k = 0; k < bytes; k++) {
-            buffer2[k] = (block[i] >> (bytes - 1 - k) * 8) & mask;
+            buffer2[k] = ((unsigned long long)block[i] >> ((bytes - 1 - k) * 8)) & mask;
         }
         file.write(buffer2, bytes);
     }
-
     file.write(buffer, indx + 1);
 }
