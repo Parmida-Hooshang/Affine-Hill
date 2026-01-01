@@ -15,6 +15,10 @@ void add_vector(vector<int> &A, vector<int> &B);
 
 void subtract_vector(vector<int> &A, vector<int> &B);
 
+bool linearly_independent(vector<int> &A, vector<int> &B);
+
+void multiply_square_matrices(vector<vector<int>> &A, vector<vector<int>> &B, vector<vector<int>> &C);
+
 bool read_block(ifstream &file, int n, int bytes, vector<int> &dest);
 
 void write_block(ofstream &file, int n, int bytes, vector<int> block);

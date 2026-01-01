@@ -26,7 +26,7 @@ void encryption(int n, string plain_path, string cipher_path)
     vector<int> B(n, 0);
 
     cout << "Every number you enter will be considered mod 16777259." << endl;
-    cout << "You should enter the key. First, enter a " << n << '*' << n << " coefficient matrix:" << endl;
+    cout << "You should enter the key. First, enter a(n) " << n << '*' << n << " coefficient matrix:" << endl;
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
             cin >> H[i][j];
@@ -36,7 +36,7 @@ void encryption(int n, string plain_path, string cipher_path)
 
     inverse_matrix(H, H_inv);
 
-    cout << "Now, enter the vector of size " << n << " :" << endl;
+    cout << "Now, enter a bias vector of size " << n << " :" << endl;
     for (int i = 0; i < n; i++) {
         cin >> B[i];
         B[i] = ((B[i] % mod) + mod) % mod;
@@ -68,7 +68,7 @@ void decryption(int n, string plain_path, string cipher_path)
     vector<int> B(n, 0);
 
     cout << "Every number you enter will be considered mod 16777259." << endl;
-    cout << "You should enter the key. First, enter a " << n << '*' << n << " coefficient matrix:" << endl;
+    cout << "You should enter the key. First, enter a(n) " << n << '*' << n << " coefficient matrix:" << endl;
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
             cin >> H[i][j];
@@ -78,7 +78,7 @@ void decryption(int n, string plain_path, string cipher_path)
 
     inverse_matrix(H, H_inv);
 
-    cout << "Now, enter the vector of size " << n << " :" << endl;
+    cout << "Now, enter a bias vector of size " << n << " :" << endl;
     for (int i = 0; i < n; i++) {
         cin >> B[i];
         B[i] = ((B[i] % mod) + mod) % mod;
@@ -113,6 +113,96 @@ void decryption(int n, string plain_path, string cipher_path)
 
 void recovery(int n, string plain_path, string cipher_path)
 {
+    vector<vector<int>> X_cols, Y_cols;
+    vector<int> x, y, x0, y0, B;
+    int cnt = 0;
+
+    ifstream plain(plain_path, ios::binary);
+    ifstream cipher(cipher_path, ios::binary);
+
+    bool finished = 0, nope, all_zero;
+    finished |= read_block(plain, n, ENC_BYTES, x0);
+    finished |= read_block(cipher, n, DEC_BYTES, y0);
+
+    while (!finished && cnt < n) {
+        x.clear();
+        y.clear();
+        finished |= read_block(plain, n, ENC_BYTES, x);
+        finished |= read_block(cipher, n, DEC_BYTES, y);
+
+        subtract_vector(x, x0);
+        subtract_vector(y, y0);
+
+        all_zero = 1;
+        for (int a : x) {
+            if (a != 0) {
+                all_zero = 0;
+                break;
+            }
+        }
+        if (all_zero)
+            continue;
+
+        all_zero = 1;
+        for (int a : y) {
+            if (a != 0) {
+                all_zero = 0;
+                break;
+            }
+        }
+        if (all_zero)
+            continue;
+
+        nope = 0;
+        for (int i = 0; i < (int)X_cols.size(); i++) {
+            if (!linearly_independent(X_cols[i], x)) {
+                nope = 1;
+                break;
+            }
+        }
+        if (nope)
+            continue;
+
+        X_cols.push_back(x);
+        Y_cols.push_back(y);
+        cnt++;
+    }
+
+    plain.close();
+    cipher.close();
+
+    if ((int)X_cols.size() < n)
+        throw runtime_error("The key cannot be uniquely determined. Either the given files are too small or the blocks are linearly dependent.");
+
+    vector<vector<int>> X(n, vector<int>(n, 0)), Y(n, vector<int>(n, 0)), X_inv, H;
+
+    for (int j = 0; j < n; j++) {
+        for (int i = 0; i < n; i++) {
+            X[i][j] = X_cols[j][i];
+            Y[i][j] = Y_cols[j][i];
+        }
+    }
+
+    inverse_matrix(X, X_inv);
+
+    multiply_square_matrices(Y, X_inv, H);
+
+    add_vector(X_cols[0], x0);
+    add_vector(Y_cols[0], y0);
+
+    multiply_matrix(H, X_cols[0], x);
+    subtract_vector(Y_cols[0], x);
+
+    cout << "The " << n << '*' << n << " coefficient matrix is:" << endl;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++)
+            cout << H[i][j] << ' ';
+        cout << '\n';
+    }
+
+    cout << "And the bias vector is:" << endl;
+    for (int i = 0; i < n; i++)
+        cout << Y_cols[0][i] << ' ';
 }
 
 int main(int argc, char *argv[])

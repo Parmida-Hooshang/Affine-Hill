@@ -91,3 +91,62 @@ void subtract_vector(vector<int> &A, vector<int> &B)
         A[i] = ((((long long)A[i] % mod) - (B[i] % mod)) % mod + mod) % mod;
     }
 }
+
+bool linearly_independent(vector<int> &A, vector<int> &B)
+{
+    bool A_zero = 1, B_zero = 1;
+    for (int x : A) {
+        if (x != 0) {
+            A_zero = 0;
+            break;
+        }
+    }
+
+    for (int x : B) {
+        if (x != 0) {
+            B_zero = 0;
+            break;
+        }
+    }
+
+    if (A_zero || B_zero)
+        return 0;
+
+    int a = -1;
+    for (int i = 0; i < (int)A.size(); i++) {
+        if (A[i] != 0 && B[i] != 0) {
+            a = modular_inverse(A[i]);
+            a = ((long long int)a * B[i]) % mod;
+            break;
+        }
+    }
+
+    if (a == -1)
+        return 1;
+
+    for (int i = 0; i < (int)A.size(); i++) {
+        if ((A[i] * (long long int)a) % mod != B[i])
+            return 1;
+    }
+
+    return 0;
+}
+
+void multiply_square_matrices(vector<vector<int>> &A, vector<vector<int>> &B, vector<vector<int>> &C)
+{
+    int n = (int)A.size();
+
+    C.clear();
+    C.assign(n, vector<int>(n, 0));
+
+    for (int r = 0; r < n; r++) {
+        for (int c = 0; c < n; c++) {
+            long long sum = 0;
+            for (int k = 0; k < n; k++) {
+                sum += (((long long)(A[r][k] % mod) * ((long long)B[k][c] % mod)) % mod + mod) % mod;
+                sum %= mod;
+            }
+            C[r][c] = (sum % mod + mod) % mod;
+        }
+    }
+}
